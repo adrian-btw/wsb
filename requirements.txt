@@ -1,0 +1,4 @@
+requests>=2.32.0
+rich>=13.7.0
+textual>=0.47.0
+yfinance>=0.2.40
