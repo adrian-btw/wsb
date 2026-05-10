@@ -1,0 +1,40 @@
+[project]
+name = "stocks-intel"
+version = "0.0.0"
+description = "WSB scrape + Investment Intel API/UI"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+exclude = [
+    ".venv",
+    ".git",
+    "dist",
+    "build",
+    "web/node_modules",
+    "web/dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501", # line length handled by formatter
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Legacy CLI monolith: refactor tracked separately; keep lint noise manageable until split.
+"wsb.py" = ["B008", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

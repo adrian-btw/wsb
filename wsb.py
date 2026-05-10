@@ -11,9 +11,10 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any, Iterable
+from datetime import UTC, datetime
+from typing import Any
 
 import requests
 from rich import box
@@ -25,7 +26,6 @@ from rich.panel import Panel
 from rich.style import Style
 from rich.table import Table
 from rich.text import Text
-
 
 USER_AGENT = "stocks-wsb-digest/0.1 (local script)"
 DEFAULT_STATE_PATH = "wsb_state.json"
@@ -90,7 +90,7 @@ class TabSnapshot:
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def format_age(created_utc: float, now: datetime) -> str:
@@ -106,7 +106,7 @@ def format_age(created_utc: float, now: datetime) -> str:
 
 def load_state(path: str) -> dict[str, Any]:
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         if not isinstance(data, dict):
             return {}
@@ -351,10 +351,14 @@ def filter_posts_for_new_signals(posts: list[Post]) -> tuple[list[Post], str]:
     relaxed = [p for p in posts if not is_brag_or_noise_post(p)]
     if relaxed:
         return relaxed[:60], "relaxed · dropped brag + recurring threads only"
-    return posts[:35], "fallback · filters removed almost everything — showing raw slice"
+    return posts[
+        :35
+    ], "fallback · filters removed almost everything — showing raw slice"
 
 
-def summarize_posts_for_prompt(posts: list[Post], now: datetime, max_posts: int = 15) -> str:
+def summarize_posts_for_prompt(
+    posts: list[Post], now: datetime, max_posts: int = 15
+) -> str:
     lines: list[str] = []
     for p in posts[:max_posts]:
         excerpt = p.selftext.replace("\n", " ").strip()
@@ -369,7 +373,9 @@ def summarize_posts_for_prompt(posts: list[Post], now: datetime, max_posts: int 
     return "\n".join(lines)
 
 
-def summarize_tickers_for_prompt(ticker_counts: dict[str, int], max_items: int = 25) -> str:
+def summarize_tickers_for_prompt(
+    ticker_counts: dict[str, int], max_items: int = 25
+) -> str:
     items = list(ticker_counts.items())[:max_items]
     if not items:
         return "(none)"
@@ -419,8 +425,10 @@ def build_ticker_fundamentals_block(
             t = yf.Ticker(sym_clean)
             info = t.info or {}
             mc = info.get("marketCap")
-            last = info.get("currentPrice") or info.get("regularMarketPreviousClose") or info.get(
-                "previousClose"
+            last = (
+                info.get("currentPrice")
+                or info.get("regularMarketPreviousClose")
+                or info.get("previousClose")
             )
             yh = info.get("fiftyTwoWeekHigh")
             yl = info.get("fiftyTwoWeekLow")
@@ -439,7 +447,9 @@ def build_ticker_fundamentals_block(
             )
         except Exception as e:
             LOG.debug("yfinance %s: %s", sym_clean, e)
-            lines.append(f"- **{sym_clean}** (mentions≈{mentions}): (quote unavailable)")
+            lines.append(
+                f"- **{sym_clean}** (mentions≈{mentions}): (quote unavailable)"
+            )
     if not lines:
         return "TickerFundamentals: no liquid symbols matched top tickers.\n"
     return "\n".join(lines) + "\n"
@@ -484,7 +494,9 @@ def run_ollama_http(
     if r.status_code >= 400:
         msg = body.get("error") if isinstance(body, dict) else None
         detail = msg or (r.text[:2000] if r.text else r.reason)
-        LOG.warning("ollama: HTTP %s after %.2fs: %s", r.status_code, elapsed, detail[:500])
+        LOG.warning(
+            "ollama: HTTP %s after %.2fs: %s", r.status_code, elapsed, detail[:500]
+        )
         raise RuntimeError(f"ollama HTTP {r.status_code}: {detail}")
     if not isinstance(body, dict):
         raise RuntimeError("ollama: unexpected JSON from /api/generate")
@@ -576,7 +588,9 @@ def run_ollama_cli(
 
             def read_stdout_thread() -> None:
                 try:
-                    LOG.info("ollama: reading stdout (stderr is being drained on the side)...")
+                    LOG.info(
+                        "ollama: reading stdout (stderr is being drained on the side)..."
+                    )
                     out_holder.append(read_stdout_safe())
                 except Exception as e:
                     err_holder.append(e)
@@ -598,13 +612,19 @@ def run_ollama_cli(
                     msg = f"{msg}\n--- stderr tail ---\n{stderr_tail}"
                 raise RuntimeError(msg)
             if err_holder:
-                raise RuntimeError(f"ollama stdout read failed: {err_holder[0]}") from err_holder[0]
+                raise RuntimeError(
+                    f"ollama stdout read failed: {err_holder[0]}"
+                ) from err_holder[0]
             stdout = out_holder[0] if out_holder else ""
             proc.wait(timeout=60)
         else:
             # stderr → DEVNULL: safe to use communicate(); avoids stderr pipe deadlock from pull spinners.
-            LOG.info("ollama: waiting for response (stderr discarded; use --ollama-capture-stderr to log it)...")
-            stdout, _ = proc.communicate(input=prompt, timeout=None if timeout_s <= 0 else timeout_s)
+            LOG.info(
+                "ollama: waiting for response (stderr discarded; use --ollama-capture-stderr to log it)..."
+            )
+            stdout, _ = proc.communicate(
+                input=prompt, timeout=None if timeout_s <= 0 else timeout_s
+            )
     except subprocess.TimeoutExpired:
         LOG.error(
             "ollama: communicate timeout after %.1fs (killing pid=%s)",
@@ -659,7 +679,9 @@ def run_ollama(
     - auto: try HTTP first, fall back to CLI if connection fails.
     """
     if mode == "cli":
-        return run_ollama_cli(model, prompt, timeout_s=timeout_s, capture_stderr=capture_stderr)
+        return run_ollama_cli(
+            model, prompt, timeout_s=timeout_s, capture_stderr=capture_stderr
+        )
     if mode == "http":
         return run_ollama_http(host, model, prompt, timeout_s=timeout_s)
 
@@ -668,7 +690,9 @@ def run_ollama(
         return run_ollama_http(host, model, prompt, timeout_s=timeout_s)
     except requests.exceptions.ConnectionError as e:
         LOG.warning("ollama: HTTP unavailable (%s); falling back to CLI", e)
-        return run_ollama_cli(model, prompt, timeout_s=timeout_s, capture_stderr=capture_stderr)
+        return run_ollama_cli(
+            model, prompt, timeout_s=timeout_s, capture_stderr=capture_stderr
+        )
 
 
 def build_digest_prompt(
@@ -730,7 +754,9 @@ def build_digest_prompt(
     )
 
 
-def build_top_posts_table(posts: list[Post], now: datetime, max_rows: int = 15) -> Table:
+def build_top_posts_table(
+    posts: list[Post], now: datetime, max_rows: int = 15
+) -> Table:
     t = Table(box=box.SIMPLE, expand=True)
     t.add_column("Age", no_wrap=True, style="cyan")
     t.add_column("Score", no_wrap=True, justify="right")
@@ -825,7 +851,9 @@ def build_dashboard_renderable(
     header.append(f"   r/{subreddit}/{sort}", style="dim")
     if subtitle:
         header.append(f"   {subtitle}", style="cyan")
-    header.append(f"   fetched={fetched_at.strftime('%Y-%m-%d %H:%M:%S')} UTC", style="dim")
+    header.append(
+        f"   fetched={fetched_at.strftime('%Y-%m-%d %H:%M:%S')} UTC", style="dim"
+    )
     header.append(f"   limit={limit}", style="dim")
     header.append(f"   model={model}", style="dim")
     header.append(f"   new={new_count}", style="dim")
@@ -833,7 +861,9 @@ def build_dashboard_renderable(
     if error:
         header.append(f"   error={error}", style="bold red")
 
-    top_posts = Panel(build_top_posts_table(posts, fetched_at), title="Top posts", border_style="blue")
+    top_posts = Panel(
+        build_top_posts_table(posts, fetched_at), title="Top posts", border_style="blue"
+    )
     tickers = Panel(
         build_ticker_table(ticker_counts, ticker_examples),
         title="Ticker mentions",
@@ -889,7 +919,9 @@ def render_dashboard(
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Scrape r/wallstreetbets and generate an Ollama digest.")
+    p = argparse.ArgumentParser(
+        description="Scrape r/wallstreetbets and generate an Ollama digest."
+    )
     p.add_argument("--subreddit", default="wallstreetbets")
     p.add_argument("--sort", default="hot", choices=["hot", "new", "top", "rising"])
     p.add_argument("--limit", type=int, default=75)
@@ -900,7 +932,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="Seconds between fetch+digest cycles when looping (default: 900 = 15 minutes).",
     )
     p.add_argument("--once", action="store_true")
-    p.add_argument("--model", default="gemma3:4b", help="Ollama model tag (default: gemma3:4b).")
+    p.add_argument(
+        "--model", default="gemma3:4b", help="Ollama model tag (default: gemma3:4b)."
+    )
     p.add_argument("--state-path", default=DEFAULT_STATE_PATH)
     p.add_argument(
         "-v",
@@ -1015,7 +1049,11 @@ def main(argv: list[str]) -> int:
             filter_note: str | None = None
             if args.sort == "new" and not args.raw_new:
                 posts, filter_note = filter_posts_for_new_signals(raw_posts)
-                subtitle = f"signal-filtered · {filter_note}" if filter_note else "signal-filtered"
+                subtitle = (
+                    f"signal-filtered · {filter_note}"
+                    if filter_note
+                    else "signal-filtered"
+                )
 
             ticker_counts = build_ticker_counts(posts, stopwords)
             ticker_examples = build_ticker_examples(posts, stopwords)
@@ -1065,7 +1103,9 @@ def main(argv: list[str]) -> int:
                 "See `ollama serve` terminal for progress; use -v for timestamps on stderr.",
                 file=sys.stderr,
             )
-            with Live(pending, console=console, refresh_per_second=4, transient=False) as live:
+            with Live(
+                pending, console=console, refresh_per_second=4, transient=False
+            ) as live:
                 live.update(pending)
                 try:
                     digest = run_ollama(
@@ -1079,7 +1119,11 @@ def main(argv: list[str]) -> int:
                 except Exception as e:
                     digest = ""
                     err = f"ollama: {e}"
-                    LOG.error("ollama: digest failed: %s", e, exc_info=LOG.isEnabledFor(logging.DEBUG))
+                    LOG.error(
+                        "ollama: digest failed: %s",
+                        e,
+                        exc_info=LOG.isEnabledFor(logging.DEBUG),
+                    )
                 final_view = build_dashboard_renderable(
                     subreddit=args.subreddit,
                     sort=args.sort,
@@ -1098,7 +1142,9 @@ def main(argv: list[str]) -> int:
                 live.update(final_view)
             dashboard_already_shown = True
 
-            state[state_key] = list({*list(last_seen)[:5000], *[p.id for p in posts[:200]]})
+            state[state_key] = list(
+                {*list(last_seen)[:5000], *[p.id for p in posts[:200]]}
+            )
             state["last_run_utc"] = fetched_at.isoformat()
             save_state(args.state_path, state)
         except Exception as e:
@@ -1263,16 +1309,24 @@ def run_interactive_ui(args: argparse.Namespace) -> int:
                         state_key = "last_seen_hot"
                         signal_filter = False
                         subtitle = None
-                        raw_posts = fetch_posts(self.cli_args.subreddit, sort, self.cli_args.limit)
+                        raw_posts = fetch_posts(
+                            self.cli_args.subreddit, sort, self.cli_args.limit
+                        )
                         posts = raw_posts
                         filter_note = None
                     else:
                         sort = "new"
                         state_key = "last_seen_new"
                         signal_filter = True
-                        raw_posts = fetch_posts(self.cli_args.subreddit, "new", self.cli_args.limit)
+                        raw_posts = fetch_posts(
+                            self.cli_args.subreddit, "new", self.cli_args.limit
+                        )
                         posts, filter_note = filter_posts_for_new_signals(raw_posts)
-                        subtitle = f"signal-filtered · {filter_note}" if filter_note else "signal-filtered"
+                        subtitle = (
+                            f"signal-filtered · {filter_note}"
+                            if filter_note
+                            else "signal-filtered"
+                        )
 
                     last_seen = set(state.get(state_key) or [])
                     ticker_counts = build_ticker_counts(posts, stopwords)
@@ -1308,7 +1362,9 @@ def run_interactive_ui(args: argparse.Namespace) -> int:
                     except Exception as e:
                         digest = ""
                         err = f"ollama: {e}"
-                    state[state_key] = list({*list(last_seen)[:5000], *[p.id for p in posts[:200]]})
+                    state[state_key] = list(
+                        {*list(last_seen)[:5000], *[p.id for p in posts[:200]]}
+                    )
                     state["last_run_utc"] = fetched_at.isoformat()
                     save_state(self.cli_args.state_path, state)
 
