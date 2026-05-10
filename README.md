@@ -2,6 +2,14 @@
 
 A small script that periodically scrapes `r/wallstreetbets`, computes simple ticker/keyword stats, asks your local **Ollama** model for a digest, and renders a readable terminal dashboard.
 
+## Contribution policy (strict)
+
+- **No direct commits to `main`**. Create a branch and open a PR.
+- **PRs must pass CI** (Ruff + web lint/build) before merging.
+- Install and run `pre-commit` locally to mirror CI.
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Requirements
 
 - Python 3.10+
@@ -13,6 +21,20 @@ A small script that periodically scrapes `r/wallstreetbets`, computes simple tic
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+## Dev checks (recommended)
+
+```bash
+pip install -r requirements-dev.txt
+pre-commit install
+pre-commit run --all-files
+```
+
+Frontend checks:
+
+```bash
+cd web && npm ci && npm run lint && npm run build
 ```
 
 ## Run

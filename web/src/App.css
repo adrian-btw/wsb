@@ -1,0 +1,252 @@
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: #e8eaed;
+  background: #0f1216;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1rem 2rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #2a3140;
+  padding-bottom: 0.75rem;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.nav button {
+  background: #1a2230;
+  color: #cfd6e6;
+  border: 1px solid #2f3a4d;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.nav button:hover {
+  border-color: #4a5a78;
+}
+
+.nav button.active {
+  background: #243047;
+  border-color: #5c7cba;
+  color: #fff;
+}
+
+.banner.error {
+  background: #3d1f24;
+  border: 1px solid #8b3a46;
+  color: #ffd6dc;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.panel {
+  background: #151a22;
+  border: 1px solid #2a3140;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.toolbar label {
+  font-size: 0.9rem;
+  color: #aeb8ca;
+}
+
+.toolbar select {
+  margin-left: 0.35rem;
+  background: #1a2230;
+  color: #e8eaed;
+  border: 1px solid #3d4b63;
+  border-radius: 4px;
+  padding: 0.25rem 0.4rem;
+}
+
+.toolbar button {
+  background: #2b59c7;
+  color: #fff;
+  border: none;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.toolbar button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.items-table th {
+  text-align: left;
+  color: #9aa7bd;
+  font-weight: 600;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid #2a3140;
+}
+
+.items-table td {
+  vertical-align: top;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid #222933;
+}
+
+.items-table a {
+  color: #8ab4ff;
+  text-decoration: none;
+}
+
+.items-table a:hover {
+  text-decoration: underline;
+}
+
+.snippet {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.muted {
+  color: #8f9bb3;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.empty-hint {
+  margin: 1rem 0 0;
+}
+
+.wl-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.wl-form input {
+  flex: 1 1 140px;
+  min-width: 0;
+  background: #1a2230;
+  color: #e8eaed;
+  border: 1px solid #3d4b63;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+}
+
+.wl-form button {
+  background: #2b59c7;
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.wl-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wl-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #222933;
+}
+
+.linkish {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #8ab4ff;
+  cursor: pointer;
+  font-size: 0.88rem;
+  text-decoration: underline;
+}
+
+.digest-panel .toolbar button:last-of-type {
+  background: #3d2b59;
+}
+
+.digest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-size: 0.88rem;
+  color: #aeb8ca;
+}
+
+.pill {
+  background: #243047;
+  border: 1px solid #3d4b63;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.digest-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #dce4f5;
+  background: #0f1216;
+  border: 1px solid #2a3140;
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+code {
+  font-size: 0.85em;
+  background: #1a2230;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
